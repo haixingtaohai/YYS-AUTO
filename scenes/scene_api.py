@@ -26,12 +26,16 @@ class SceneState:
 
     ``recognition_attempts`` 只有困28单人和困28队长在用：未识别到图片时累加，
     累计到 5 次触发一次滑动屏幕。
+
+    ``consecutive_continue`` 只有活动爬塔在用：连续点击继续/量力类按钮的次数，
+    达到阈值视为异常。
     """
 
     current_count: int = 0
     target_count: int = 200
     count_challenge: bool = True
     consecutive_challenge: int = 0
+    consecutive_continue: int = 0
     recognition_attempts: int = 0
     last_clicked_tiaozhan: bool = False
     last_clicked_putong_boss: bool = False

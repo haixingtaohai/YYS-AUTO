@@ -34,7 +34,7 @@ class AutoClickerUI(DialogsMixin):
     def __init__(self, root):
         """构建主窗口：先备好状态与路径，再建 notebook、菜单栏和设备标签页。"""
         self.root = root
-        self.root.title("YYS-AUTOv3.1")
+        self.root.title("YYS-AUTOv3.1.1")
         self.root.geometry(f"{WINDOW_WIDTH}x{WINDOW_HEIGHT}")
         self.root.minsize(WINDOW_WIDTH, WINDOW_HEIGHT)  # 设置最小尺寸
 
