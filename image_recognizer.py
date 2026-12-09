@@ -222,8 +222,8 @@ class ImageRecognizer:
 
             return image
         except Exception as e:
+            # 只用日志记录：stdout 不可用时 print 会再抛一次异常
             self.logger.error(f"命令: {' '.join(cmd)} | 异常: {e}")
-            print(f"获取ADB截图失败: {e}")
             return None
 
     def click(self, x, y):
@@ -328,9 +328,12 @@ class ImageRecognizer:
         return templates
 
     def stop(self):
-        """请求停止识别（把 running 置 False）。"""
+        """请求停止识别（把 running 置 False）。
+
+        这里不能写 print：程序可能在没有控制台、或控制台/管道已被关闭的情况下运行，
+        向失效的 stdout 写入会抛异常，把调用它的运行线程直接终止。
+        """
         self.running = False
-        print("\n正在停止...")
 
     def _match_template_worker(self, tmpl, screenshot_gray):
         """单模板匹配（线程安全，不修改 self 状态，供 run_once 并行调用）。

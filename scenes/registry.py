@@ -13,6 +13,7 @@ from scenes import (
     dg,
     dj,
     dy,
+    hdpt,
     htdr,
     jjtp,
     k28,
@@ -40,6 +41,7 @@ SCENE_MODULES = {
     "御灵": yl,
     "契灵": ql,
     "结界突破": jjtp,
+    "活动爬塔": hdpt,
 }
 
 # 未识别到图片时需要调用 handle_no_recognition 的场景。

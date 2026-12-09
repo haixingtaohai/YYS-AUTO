@@ -91,5 +91,12 @@ PRESETS = {
                 "click_y": 666,
                 "threshold": 0.8,
                 "count_challenge": False
+            },
+            "活动爬塔": {
+                "folder": "hdpt",
+                "click_x": 777,
+                "click_y": 666,
+                "threshold": 0.80,
+                "count_challenge": True
             }
         }

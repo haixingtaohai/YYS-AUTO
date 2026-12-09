@@ -34,7 +34,7 @@ class AutoClickerUI(DialogsMixin):
     def __init__(self, root):
         """构建主窗口：先备好状态与路径，再建 notebook、菜单栏和设备标签页。"""
         self.root = root
-        self.root.title("YYS-AUTOv3.0")
+        self.root.title("YYS-AUTOv3.1")
         self.root.geometry(f"{WINDOW_WIDTH}x{WINDOW_HEIGHT}")
         self.root.minsize(WINDOW_WIDTH, WINDOW_HEIGHT)  # 设置最小尺寸
 
@@ -107,12 +107,24 @@ class AutoClickerUI(DialogsMixin):
         self.usage_records = self._load_usage_records()
         self.saved_config = self.load_config()
 
-        # 恢复窗口位置（窗口尺寸固定，只有尺寸一致的旧记录才恢复位置）。
+        # 恢复窗口位置：只取保存的位置，不校验保存时的尺寸。
+        # Tk 在 Windows 上对菜单栏高度的计算不稳定，同一个 640x460 窗口保存下来可能是
+        # 640x440 / 640x460 / 640x480，按尺寸相等过滤会导致位置恢复时灵时不灵。
+        # 副屏在左侧/上方时坐标为负数，Tk 记为 "+-1920+100"，正则需允许符号后带负号。
+        # 应用时统一用固定尺寸 + 绝对位置，避免只给位置时 Tk 按当前内容高度重算尺寸。
         saved_geometry = self.saved_config.get("window_geometry", "")
-        match = re.match(r"^(\d+)x(\d+)([+-]\d+[+-]\d+)$", str(saved_geometry))
-        if match and (int(match.group(1)), int(match.group(2))) == (WINDOW_WIDTH, WINDOW_HEIGHT):
-            position = match.group(3)
-            self.root.after(0, lambda p=position: self.root.geometry(p))
+        match = re.match(r"^\d+x\d+([+-]-?\d+[+-]-?\d+)$", str(saved_geometry))
+        if match:
+            position = match.group(1)
+            full_geometry = f"{WINDOW_WIDTH}x{WINDOW_HEIGHT}{position}"
+            # 等窗口真正映射后再应用，窗口映射前设置的坐标会被系统默认位置覆盖。
+            # 首次映射时 Tk 会从内容区扣掉菜单栏高度（460 变 440），映射完成后 100ms
+            # 再补一次，保证恢复位置后窗口尺寸和正常启动一致。
+            def apply_geometry(g=full_geometry):
+                self.root.geometry(g)
+                self.root.after(100, lambda: self.root.geometry(g))
+
+            self.root.after(0, apply_geometry)
 
         self.setup_ui()
 
@@ -155,7 +167,13 @@ class AutoClickerUI(DialogsMixin):
         config_store.collect(self, config)
 
         try:
-            config["window_geometry"] = self.root.geometry()
+            # 固定尺寸 + 窗口绝对位置（副屏负坐标会写成 "+-1920+100"，Tk 可正确解析）。
+            # 最大化时 winfo_x/y 得到的是边框坐标，此时保留上次的正常位置。
+            if self.root.wm_state() != "zoomed":
+                config["window_geometry"] = (
+                    f"{WINDOW_WIDTH}x{WINDOW_HEIGHT}"
+                    f"+{self.root.winfo_x()}+{self.root.winfo_y()}"
+                )
         except Exception:
             pass
         try:

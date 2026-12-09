@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>YYS-AUTO V3.0 - 阴阳师自动化工具 项目介绍</title>
+<title>YYS-AUTO V3.1 - 阴阳师自动化工具 项目介绍</title>
 <style>
   /* ========== Reset & Base ========== */
   *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -554,7 +554,7 @@
 
 <!-- ======== Navigation ======== -->
 <nav class="top-nav">
-  <div class="nav-brand">YYS-AUTO V3.0</div>
+  <div class="nav-brand">YYS-AUTO V3.1</div>
   <ul class="nav-links">
     <li><a href="#overview" class="active">概览</a></li>
     <li><a href="#features">功能</a></li>
@@ -584,9 +584,9 @@
 <!-- ======== Hero Section ======== -->
 <section class="hero" id="overview">
   <div class="hero-content">
-    <div class="hero-badge">V3.0 &middot; Python Desktop Application</div>
+    <div class="hero-badge">V3.1 &middot; Python Desktop Application</div>
     <h1>阴阳师自动化工具</h1>
-    <p>基于 OpenCV 模板匹配与 ADB 控制的阴阳师手游自动化脚本。支持多设备管理、13 种游戏场景预设，实现全自动刷图、组队、爬塔等操作。</p>
+    <p>基于 OpenCV 模板匹配与 ADB 控制的阴阳师手游自动化脚本。支持多设备管理、14 种游戏场景预设，实现全自动刷图、组队、爬塔等操作。</p>
     <div class="hero-tags">
       <span class="hero-tag python">Python 3.8+</span>
       <span class="hero-tag opencv">OpenCV</span>
@@ -595,15 +595,15 @@
     </div>
     <div class="stats-bar">
       <div class="stat-item fade-in stagger-1">
-        <div class="stat-value">~6300</div>
+        <div class="stat-value">~7000</div>
         <div class="stat-label">总代码行数</div>
       </div>
       <div class="stat-item fade-in stagger-2">
-        <div class="stat-value">13</div>
+        <div class="stat-value">14</div>
         <div class="stat-label">场景预设</div>
       </div>
       <div class="stat-item fade-in stagger-3">
-        <div class="stat-value">134</div>
+        <div class="stat-value">149</div>
         <div class="stat-label">模板图片</div>
       </div>
       <div class="stat-item fade-in stagger-4">
@@ -656,9 +656,9 @@
       <div class="card feature-card fade-in stagger-4">
         <div class="card-header">
           <div class="card-icon" style="background:rgba(16,185,129,0.15);">&#127918;</div>
-          <div class="card-title">15 场景预设</div>
+          <div class="card-title">14 场景预设</div>
         </div>
-        <div class="card-desc">内置业原火、魂土、斗技、道馆、困28、结界突破、御灵、契灵等 13 种游戏场景自动化方案，覆盖日常主要玩法。</div>
+        <div class="card-desc">内置业原火、魂土、斗技、道馆、困28、结界突破、御灵、契灵、活动爬塔等 14 种游戏场景自动化方案，覆盖日常主要玩法。</div>
         <span class="feature-tag">一键切换</span>
       </div>
       <div class="card feature-card fade-in stagger-5">
@@ -719,7 +719,7 @@
 <span class="folder">yys-auto/</span>                           <span class="comment">-- 项目根目录</span>
 ├── <span class="file py">main.py</span>                          <span class="comment">-- 启动入口 (~101 行)</span>
 ├── <span class="file py">paths.py</span>                         <span class="comment">-- 路径常量 (~35 行)</span>
-├── <span class="file py">presets.py</span>                       <span class="comment">-- 13 个场景预设表 (~102 行)</span>
+├── <span class="file py">presets.py</span>                       <span class="comment">-- 14 个场景预设表 (~102 行)</span>
 ├── <span class="file py">image_recognizer.py</span>             <span class="comment">-- 图像识别引擎 (~450 行)</span>
 ├── <span class="file py">image_accelerator.py</span>           <span class="comment">-- 识别加速模块 (~336 行, V2.10)</span>
 ├── <span class="file py">adb.py</span>                          <span class="comment">-- ADB 设备管理 + 日志系统 (~143 行)</span>
@@ -741,7 +741,7 @@
 │   ├── <span class="file py">ime.py</span>                   <span class="comment">-- 输入法控制 (~82 行)</span>
 │   └── <span class="file py">widgets.py</span>               <span class="comment">-- 自定义控件 ToolTip (~34 行)</span>
 │
-├── <span class="folder">scenes/</span>                           <span class="comment">-- 场景模块目录 (19 个)</span>
+├── <span class="folder">scenes/</span>                           <span class="comment">-- 场景模块目录 (20 个)</span>
 │   ├── <span class="file py">scene_api.py</span>             <span class="comment">-- 场景接口数据结构 (V2.16)</span>
 │   ├── <span class="file py">scene_common.py</span>          <span class="comment">-- 场景公用辅助函数 (V2.16)</span>
 │   ├── <span class="file py">registry.py</span>              <span class="comment">-- 预设名 → 模块映射 (V2.16)</span>
@@ -760,6 +760,7 @@
 │   ├── <span class="file py">dinghao.py</span>              <span class="comment">-- 被顶号处理</span>
 │   ├── <span class="file py">yl.py</span>                    <span class="comment">-- 御灵 (V2.10)</span>
 │   ├── <span class="file py">ql.py</span>                    <span class="comment">-- 契灵 (V2.11)</span>
+│   ├── <span class="file py">hdpt.py</span>                  <span class="comment">-- 活动爬塔 (V3.1)</span>
 │   └── <span class="file py">zoushen.py</span>               <span class="comment">-- 走神模式 (V2.15)</span>
 │
 ├── <span class="folder">tools/</span>                            <span class="comment">-- 开发辅助脚本 (V2.16，不参与运行)</span>
@@ -769,9 +770,9 @@
 │   ├── <span class="file py">find_dead_code.py</span>        <span class="comment">-- return 之后的死代码检查</span>
 │   └── <span class="file py">comment_ratio.py</span>         <span class="comment">-- 注释密度统计</span>
 │
-├── <span class="folder">png/</span>                              <span class="comment">-- 模板图片目录 (134 张)</span>
+├── <span class="folder">png/</span>                              <span class="comment">-- 模板图片目录 (149 张)</span>
 │   ├── <span class="file media">yyh/</span>                 <span class="comment">-- 业原火 (7 张)</span>
-│   ├── <span class="file media">htdr/</span>                <span class="comment">-- 魂土单人 (12 张)</span>
+│   ├── <span class="file media">htdr/</span>                <span class="comment">-- 魂土单人 (13 张)</span>
 │   ├── <span class="file media">sj/</span>                  <span class="comment">-- 司机 (6 张)</span>
 │   ├── <span class="file media">dy/</span>                  <span class="comment">-- 队员 (6 张)</span>
 │   ├── <span class="file media">dj/</span>                  <span class="comment">-- 斗技 (7 张)</span>
@@ -784,6 +785,7 @@
 │   ├── <span class="file media">jiacheng/</span>            <span class="comment">-- 关闭加成 (3 张)</span>
 │   ├── <span class="file media">yl/</span>                   <span class="comment">-- 御灵 (5 张, V2.10)</span>
 │   ├── <span class="file media">ql/</span>                   <span class="comment">-- 契灵 (9 张, V2.11)</span>
+│   ├── <span class="file media">hdpt/</span>                 <span class="comment">-- 活动爬塔 (14 张, V3.1)</span>
 │   ├── <span class="file media">dinghao.png</span>             <span class="comment">-- 顶号识别</span>
 │   ├── <span class="file media">jujue.png</span>             <span class="comment">-- 通用拒绝按钮</span>
 │   └── <span class="file media">cgw.png</span>               <span class="comment">-- 通用超鬼王门票掉落确认 (V2.17.3)</span>
@@ -1053,7 +1055,7 @@
       <div class="section-icon pink">&#127918;</div>
       <h2 class="section-title">场景模块</h2>
     </div>
-    <p class="section-desc">13 个独立场景模块 + 关闭加成 / 被顶号 / 走神模式三个辅助模块。V2.16 起所有场景统一导出 <code style="font-family:monospace;background:rgba(108,92,231,0.12);padding:0.1rem 0.4rem;border-radius:3px;color:var(--accent-cyan);font-size:0.82rem;">handle_scene(ctx)</code> 接口：参数、计数与开关打包在 <code style="font-family:monospace;background:rgba(108,92,231,0.12);padding:0.1rem 0.4rem;border-radius:3px;color:var(--accent-cyan);font-size:0.82rem;">SceneContext</code> 里，返回值统一为 <code style="font-family:monospace;background:rgba(108,92,231,0.12);padding:0.1rem 0.4rem;border-radius:3px;color:var(--accent-cyan);font-size:0.82rem;">SceneResult</code>（是否停止 / 是否等待 / 切换到哪个场景）。点击、日志、滑屏等公用动作由 <code style="font-family:monospace;background:rgba(108,92,231,0.12);padding:0.1rem 0.4rem;border-radius:3px;color:var(--accent-cyan);font-size:0.82rem;">scene_common.py</code> 提供，预设名到模块的映射在 <code style="font-family:monospace;background:rgba(108,92,231,0.12);padding:0.1rem 0.4rem;border-radius:3px;color:var(--accent-cyan);font-size:0.82rem;">registry.py</code>。</p>
+    <p class="section-desc">14 个独立场景模块 + 关闭加成 / 被顶号 / 走神模式三个辅助模块。V2.16 起所有场景统一导出 <code style="font-family:monospace;background:rgba(108,92,231,0.12);padding:0.1rem 0.4rem;border-radius:3px;color:var(--accent-cyan);font-size:0.82rem;">handle_scene(ctx)</code> 接口：参数、计数与开关打包在 <code style="font-family:monospace;background:rgba(108,92,231,0.12);padding:0.1rem 0.4rem;border-radius:3px;color:var(--accent-cyan);font-size:0.82rem;">SceneContext</code> 里，返回值统一为 <code style="font-family:monospace;background:rgba(108,92,231,0.12);padding:0.1rem 0.4rem;border-radius:3px;color:var(--accent-cyan);font-size:0.82rem;">SceneResult</code>（是否停止 / 是否等待 / 切换到哪个场景）。点击、日志、滑屏等公用动作由 <code style="font-family:monospace;background:rgba(108,92,231,0.12);padding:0.1rem 0.4rem;border-radius:3px;color:var(--accent-cyan);font-size:0.82rem;">scene_common.py</code> 提供，预设名到模块的映射在 <code style="font-family:monospace;background:rgba(108,92,231,0.12);padding:0.1rem 0.4rem;border-radius:3px;color:var(--accent-cyan);font-size:0.82rem;">registry.py</code>。</p>
 
     <div class="scene-table-wrap fade-in">
       <table class="scene-table">
@@ -1072,14 +1074,14 @@
             <td><span class="scene-module">yyh.py</span></td>
             <td><span class="scene-badge farm">刷图</span></td>
             <td>Boss 刷图模式，自动点击战斗阶段，处理锁定、挑战、奖励界面。经典的循环刷图流程。</td>
-            <td>6</td>
+            <td>7</td>
           </tr>
           <tr>
-            <td><span class="scene-name">&#128128; 魂土单人</span></td>
+            <td><span class="scene-name">&#128128; 觉醒魂土单人</span></td>
             <td><span class="scene-module">htdr.py</span></td>
             <td><span class="scene-badge farm">刷图</span></td>
             <td>魂土单人流程，包含探索页面和 Boss 阶段的自动导航。支持 5 种庭院探索页识别（V2.9），宝藏领取和胜利结算。</td>
-            <td>12</td>
+            <td>13</td>
           </tr>
           <tr>
             <td><span class="scene-name">&#128663; 司机</span></td>
@@ -1171,6 +1173,13 @@
             <td><span class="scene-badge farm">刷图</span></td>
             <td>V2.11 新增。契灵结契自动化，识别挑战、锁定、奖励等节点，支持放弃结契/再次结契两种模式（功能设置中切换，默认放弃结契）。</td>
             <td>9</td>
+          </tr>
+          <tr>
+            <td><span class="scene-name">&#128508; 活动爬塔</span></td>
+            <td><span class="scene-module">hdpt.py</span></td>
+            <td><span class="scene-badge tower">爬塔</span></td>
+            <td>V3.1 新增。活动爬塔循环，自动处理活动入口、锁定、挑战、继续、奖励等界面；识别到 exit 视为任务完成并停止运行。</td>
+            <td>14</td>
           </tr>
         </tbody>
       </table>
@@ -1443,6 +1452,18 @@
     <div class="changelog-list fade-in">
       <div class="changelog-item">
         <div class="changelog-version">
+          <span class="changelog-badge">V3.1</span>
+          <span class="changelog-date">2026-12-09</span>
+        </div>
+        <ul class="changelog-changes">
+          <li>微调设备控制页布局</li>
+          <li>修复结界突破达成目标或异常不能重置未运行状态的 bug</li>
+          <li>增加活动爬塔场景（<code style="font-family:monospace;background:rgba(108,92,231,0.12);padding:0.1rem 0.4rem;border-radius:3px;color:var(--accent-cyan);font-size:0.82rem;">hdpt.py</code>，14 张模板）</li>
+          <li>魂土单人改成觉醒魂土单人</li>
+        </ul>
+      </div>
+      <div class="changelog-item">
+        <div class="changelog-version">
           <span class="changelog-badge">V3.0</span>
           <span class="changelog-date">2026-11-27</span>
         </div>
@@ -1691,7 +1712,7 @@
 <div class="divider"></div>
 
 <footer class="footer">
-  <div class="footer-brand">YYS-AUTO V3.0</div>
+  <div class="footer-brand">YYS-AUTO V3.1</div>
   <p style="margin-top:0.5rem;">阴阳师自动化工具 -- 基于 OpenCV + ADB 的智能刷图方案</p>
   <div class="footer-links">
     <a href="#overview">项目概览</a>

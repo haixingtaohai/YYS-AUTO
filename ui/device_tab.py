@@ -29,6 +29,11 @@ FULL_LOCK_WIDGETS = (
     'refresh_btn', 'clear_device_btn', 'reset_btn', 'copy_params_btn', 'copy_scene_btn',
 )
 
+# 场景卡片的前端显示名（内部预设名保持不变，避免影响配置与场景调度）
+PRESET_DISPLAY_NAMES = {
+    "魂土单人": "觉醒魂土单人",
+}
+
 # 重启 ADB 期间需要禁用的控件
 ADB_LOCK_WIDGETS = (
     'device_combo', 'refresh_btn', 'clear_device_btn', 'start_btn', 'start_all_btn',
@@ -247,13 +252,21 @@ class DeviceTab(SceneRunnerMixin):
         tk.Label(status_box, textvariable=self.status_var, bg="#ffffff", fg="#555",
                  font=('Microsoft YaHei', 8)).pack(side=tk.LEFT, padx=(3, 0))
 
-        # 中部：左侧场景选择 + 右侧运行日志
+        # 中部：左侧（场景选择 + 运行参数）+ 右侧运行日志
         middle = tk.Frame(body, bg="#ffffff")
         middle.pack(fill=tk.BOTH, expand=True, pady=(6, 0))
 
-        scene_card = tk.Frame(middle, bg=self._card_bg,
+        left_col = tk.Frame(middle, bg="#ffffff")
+        left_col.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+
+        # 运行参数区挂在左列底部，控件在后面创建
+        params = tk.Frame(left_col, bg=self._card_bg,
+                          highlightthickness=1, highlightbackground="#e0e0e0")
+        params.pack(side=tk.BOTTOM, fill=tk.X, pady=(6, 0))
+
+        scene_card = tk.Frame(left_col, bg=self._card_bg,
                               highlightthickness=1, highlightbackground="#e0e0e0")
-        scene_card.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        scene_card.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
         scene_head = tk.Frame(scene_card, bg=self._card_bg)
         scene_head.pack(fill=tk.X, padx=8, pady=(6, 0))
@@ -277,20 +290,24 @@ class DeviceTab(SceneRunnerMixin):
         self._scene_tiles = []
         for index, preset_name in enumerate(self.presets.keys()):
             tile = tk.Frame(scene_grid, bg="#fbfbfb",
-                            highlightthickness=1, highlightbackground="#d8d8d8")
+                            highlightthickness=2, highlightbackground="#d8d8d8")
             tile.grid(row=index // 3, column=index % 3,
                       sticky="nsew", padx=2, pady=2)
 
             rb = tk.Radiobutton(
                 tile,
-                text=preset_name,
+                text=PRESET_DISPLAY_NAMES.get(preset_name, preset_name),
                 variable=self.current_preset_var,
                 value=preset_name,
                 command=self.on_preset_change,
+                indicatoron=False,   # 去掉圆圈，选中效果改由外框描边 + 角标勾表示
                 anchor=tk.W,
                 bg="#fbfbfb",
                 activebackground="#f1f1f1",
-                selectcolor="#ffffff",
+                selectcolor="#fbfbfb",
+                relief=tk.FLAT,
+                offrelief=tk.FLAT,
+                overrelief=tk.FLAT,
                 bd=0,
                 highlightthickness=0,
                 padx=6,
@@ -301,8 +318,14 @@ class DeviceTab(SceneRunnerMixin):
             rb.pack(fill=tk.BOTH, expand=True)
             tile.bind("<Button-1>",
                       lambda e, name=preset_name: self._select_scene(name))
+            # 右下角勾选角标，仅选中时显示
+            check = tk.Label(tile, text="✓", bg="#111111", fg="#ffffff",
+                             font=('Microsoft YaHei', 7, 'bold'),
+                             padx=2, pady=0)
+            check.bind("<Button-1>",
+                       lambda e, name=preset_name: self._select_scene(name))
             self.preset_radiobuttons.append(rb)
-            self._scene_tiles.append((preset_name, tile, rb))
+            self._scene_tiles.append((preset_name, tile, rb, check))
 
         # 变量无论被界面还是配置/自动切场景改动，都同步卡片选中样式
         self.current_preset_var.trace_add(
@@ -345,12 +368,9 @@ class DeviceTab(SceneRunnerMixin):
                    command=self.parent.stop_all_tabs).grid(
             row=1, column=1, sticky="ew", padx=(3, 0))
 
-        # 底部：运行参数
-        params = tk.Frame(body, bg=self._card_bg,
-                          highlightthickness=1, highlightbackground="#e0e0e0")
-        params.pack(fill=tk.X, pady=(6, 0))
+        # 运行参数（位于场景选择下方）：第一行参数，第二行操作按钮
         params_row = tk.Frame(params, bg=self._card_bg)
-        params_row.pack(fill=tk.X, padx=8, pady=5)
+        params_row.pack(fill=tk.X, padx=8, pady=(5, 2))
 
         threshold_label = ttk.Label(params_row, text="阈值", style="Card.TLabel")
         threshold_label.pack(side=tk.LEFT)
@@ -390,12 +410,14 @@ class DeviceTab(SceneRunnerMixin):
         self.match_workers_entry.pack(side=tk.LEFT, padx=(3, 0))
         self.match_workers_entry.bind('<FocusOut>', lambda e: self.save_tab_config())
 
-        self.copy_params_btn = ttk.Button(params_row, text="一键应用到所有",
-                                          command=self.copy_run_params)
-        self.copy_params_btn.pack(side=tk.RIGHT)
-        self.reset_btn = ttk.Button(params_row, text="重置默认",
+        params_btns = tk.Frame(params, bg=self._card_bg)
+        params_btns.pack(fill=tk.X, padx=8, pady=(0, 5))
+        self.reset_btn = ttk.Button(params_btns, text="重置默认",
                                     command=self.reset_defaults)
-        self.reset_btn.pack(side=tk.RIGHT, padx=(0, 6))
+        self.reset_btn.pack(side=tk.LEFT)
+        self.copy_params_btn = ttk.Button(params_btns, text="一键应用到所有",
+                                          command=self.copy_run_params)
+        self.copy_params_btn.pack(side=tk.LEFT, padx=(6, 0))
 
         self.on_preset_change(None)
 
@@ -414,15 +436,19 @@ class DeviceTab(SceneRunnerMixin):
     def _refresh_scene_tiles(self, *_):
         """按当前场景刷新卡片底色、边框与字重，效果对齐网页预览。"""
         current = str(self.current_preset_var.get())
-        for preset_name, tile, rb in self._scene_tiles:
+        for preset_name, tile, rb, check in self._scene_tiles:
             if preset_name == current:
-                tile.config(bg="#e2e2e2", highlightbackground="#8f8f8f")
-                rb.config(bg="#e2e2e2", activebackground="#e2e2e2",
+                tile.config(bg="#ffffff", highlightbackground="#111111")
+                rb.config(bg="#ffffff", activebackground="#ffffff",
+                          selectcolor="#ffffff",
                           font=('Microsoft YaHei', 9, 'bold'))
+                check.place(relx=1.0, rely=1.0, anchor="se")
             else:
                 tile.config(bg="#fbfbfb", highlightbackground="#d8d8d8")
                 rb.config(bg="#fbfbfb", activebackground="#f1f1f1",
+                          selectcolor="#fbfbfb",
                           font=('Microsoft YaHei', 9))
+                check.place_forget()
     
     def reset_defaults(self):
         """把运行参数恢复成当前场景的预设默认值。"""

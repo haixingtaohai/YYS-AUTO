@@ -262,11 +262,24 @@ class SceneRunnerMixin:
 
     def _handle_stop(self):
         """场景判定停止后的收尾：提示音、系统通知、可选的关闭加成。"""
-        # 非手动停止时播放提示音和发送系统通知
+        # 非手动停止时播放提示音和发送系统通知。这两步失败不能影响后面的收尾，
+        # 否则运行线程会直接退出，界面一直停在"运行中"。
+        reason = getattr(self.recognizer, 'stop_reason', '')
         if not self.manual_stop:
-            wav.play(self)
-            if getattr(self.recognizer, 'stop_reason', ''):
-                self.send_notification(self.recognizer.stop_reason)
+            try:
+                wav.play(self)
+            except Exception:
+                gui_logger.exception(f"[{self.tab_name}] 播放提示音失败")
+            if reason:
+                try:
+                    self.send_notification(reason)
+                except Exception as exc:
+                    gui_logger.exception(f"[{self.tab_name}] 发送系统通知失败: {exc}")
+                    self._safe_log(f"发送系统通知失败: {exc}")
+
+        reason_text = {"count": "挑战次数达成", "anomaly": "连续点击异常",
+                       "image": "识别到结束图片"}.get(reason, "任务结束")
+        self._safe_log(f"{reason_text}，已停止运行")
 
         self.running = False
         self._stop_linked_k28_teammates()
@@ -302,10 +315,20 @@ class SceneRunnerMixin:
         gui_logger.info(
             f"[{self.tab_name}] 运行循环结束 | 场景: {self.current_preset} "
             f"| 手动停止: {self.manual_stop}")
-        self.start_btn.config(state=tk.NORMAL)
-        self.stop_btn.config(state=tk.DISABLED)
-        self.unlock_controls()
-        self._set_run_status(False)
+        try:
+            self.start_btn.config(state=tk.NORMAL)
+            self.stop_btn.config(state=tk.DISABLED)
+            self.unlock_controls()
+            self._set_run_status(False)
+        except Exception:
+            gui_logger.exception(f"[{self.tab_name}] 恢复界面运行状态失败")
+
+    def _safe_log(self, message):
+        """在运行线程里写 GUI 日志；控件异常时退化为只写文件日志。"""
+        try:
+            self.log(message)
+        except Exception:
+            gui_logger.info(f"[{self.tab_name}] {message}")
 
     def run_loop_thread(self):
         """标签页的运行循环，跑在独立线程里。"""
@@ -319,35 +342,42 @@ class SceneRunnerMixin:
         self.zoushen_next_trigger_time = None
         zoushen.schedule_next(self)
 
-        while self.running:
-            # 随机暂停状态：模拟玩家离开，暂停当前标签页的识别与点击
-            if zoushen.handle(self):
-                break  # 暂停期间被停止/重启ADB，走循环末尾既有的解锁收尾
+        try:
+            while self.running:
+                # 随机暂停状态：模拟玩家离开，暂停当前标签页的识别与点击
+                if zoushen.handle(self):
+                    break  # 暂停期间被停止/重启ADB，走循环末尾既有的解锁收尾
 
-            results = self.recognizer.run_once()
+                results = self.recognizer.run_once()
 
-            if not results:
-                # 未识别到就每秒识别一次，重置连续点击标记后交给场景钩子
-                self.scene_state.last_clicked_tiaozhan = False
-                self._handle_no_recognition()
-                time.sleep(IDLE_POLL_SECONDS)
-                continue
+                if not results:
+                    # 未识别到就每秒识别一次，重置连续点击标记后交给场景钩子
+                    self.scene_state.last_clicked_tiaozhan = False
+                    self._handle_no_recognition()
+                    time.sleep(IDLE_POLL_SECONDS)
+                    continue
 
-            if self._handle_dinghao(results):
-                continue
+                if self._handle_dinghao(results):
+                    continue
 
-            stop_flag, need_wait, switched = self._dispatch_scene(results)
-            if switched:
-                # 切换场景后直接进入下一轮，不再等待
-                continue
+                stop_flag, need_wait, switched = self._dispatch_scene(results)
+                if switched:
+                    # 切换场景后直接进入下一轮，不再等待
+                    continue
 
-            if stop_flag:
-                self._handle_stop()
-                break
+                if stop_flag:
+                    self._handle_stop()
+                    break
 
-            self._sleep_after_round(need_wait)
-
-        self._finish_run()
+                self._sleep_after_round(need_wait)
+        except Exception as exc:
+            # 运行线程里的异常必须留下记录并走收尾流程，否则界面会一直停在
+            # "运行中"，且没有任何提示。
+            gui_logger.exception(f"[{self.tab_name}] 运行循环异常，已停止")
+            self._safe_log(f"运行异常，已停止: {exc}")
+            self.running = False
+        finally:
+            self._finish_run()
     
     def stop_loop(self):
         """手动停止本标签的运行。"""
