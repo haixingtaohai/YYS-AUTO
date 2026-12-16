@@ -85,6 +85,13 @@ PRESETS = {
                 "threshold": 0.80,
                 "count_challenge": True
             },
+            "契灵讨伐": {
+                "folder": "qltf",
+                "click_x": 777,
+                "click_y": 666,
+                "threshold": 0.80,
+                "count_challenge": True
+            },
             "结界突破": {
                 "folder": "jjtp",
                 "click_x": 777,

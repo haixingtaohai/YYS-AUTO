@@ -20,6 +20,7 @@ from scenes import (
     k280,
     k281,
     ql,
+    qltf,
     sj,
     yjsl,
     yl,
@@ -40,6 +41,7 @@ SCENE_MODULES = {
     "英杰试炼": yjsl,
     "御灵": yl,
     "契灵": ql,
+    "契灵讨伐": qltf,
     "结界突破": jjtp,
     "活动爬塔": hdpt,
 }

@@ -5,11 +5,11 @@
 **阴阳师自动化工具 · 基于 OpenCV 模板匹配 + ADB 控制的 Windows 桌面脚本**
 
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue.svg)](https://polyformproject.org/licenses/noncommercial/1.0.0/)
-[![Version](https://img.shields.io/badge/Version-V3.1.1-blue.svg)](使用文档第一次使用必看/更新日志.txt)
+[![Version](https://img.shields.io/badge/Version-V3.1.2-blue.svg)](使用文档第一次使用必看/更新日志.txt)
 [![Python](https://img.shields.io/badge/Python-3.8%2B-3776AB.svg)](https://www.python.org/)
 [![Platform](https://img.shields.io/badge/Platform-Windows-0078D6.svg)](#环境要求)
 [![GUI](https://img.shields.io/badge/GUI-Tkinter-orange.svg)](#技术栈)
-[![Templates](https://img.shields.io/badge/模板图片-151%20张-success.svg)](#场景一览)
+[![Templates](https://img.shields.io/badge/模板图片-158%20张-success.svg)](#场景一览)
 
 </div>
 
@@ -47,9 +47,9 @@ YYS-AUTO 是一个用 Python 编写的阴阳师手游自动化工具。它通过
 
 | 指标 | 数值 |
 | :--- | :--- |
-| 当前版本 | **V3.1.1**（2026-12-10） |
-| 场景预设 | **14** 个 |
-| 模板图片 | **151** 张 |
+| 当前版本 | **V3.1.2**（2026-12-16） |
+| 场景预设 | **15** 个 |
+| 模板图片 | **158** 张 |
 | 代码行数 | 约 7000 行 |
 | 运行平台 | Windows（Python 3.8+，兼容 3.11） |
 | 多设备 | 支持，每个标签页独立线程控制一台模拟器 |
@@ -84,7 +84,7 @@ YYS-AUTO 是一个用 Python 编写的阴阳师手游自动化工具。它通过
 
 ## 场景一览
 
-14 个场景预设，覆盖日常主要玩法。所有场景统一导出 `handle_scene(ctx)` 接口，返回 `SceneResult`（是否停止 / 是否等待 / 切换到哪个场景）。
+15 个场景预设，覆盖日常主要玩法。所有场景统一导出 `handle_scene(ctx)` 接口，返回 `SceneResult`（是否停止 / 是否等待 / 切换到哪个场景）。
 
 | 场景 | 模块 | 类型 | 说明 | 模板数 |
 | :--- | :--- | :--- | :--- | ---: |
@@ -101,6 +101,7 @@ YYS-AUTO 是一个用 Python 编写的阴阳师手游自动化工具。它通过
 | 🚨 结界突破 | `jjtp.py` | 刷图 | 多步骤自动战斗，绘卷模式核心 | 24 |
 | 💎 御灵 | `yl.py` | 刷图 | 御灵副本自动挑战，支持层数选择与连续挑战 | 5 |
 | 💎 契灵 | `ql.py` | 刷图 | 契灵结契自动化，支持放弃 / 再次结契两种模式 | 9 |
+| 🗡️ 契灵讨伐 | `qltf.py` | 刷图 | 契灵讨伐循环，自动处理入口、锁定阵容、挑战、继续与结算；奖励 / 胜利界面点通用坐标，其余模板点图片坐标，连续点击挑战 4 次异常停止 | 7 |
 | 🗼 活动爬塔 | `hdpt.py` | 爬塔 | 活动入口、锁定、挑战、继续、奖励全流程，适配罪域试炼，连续点击继续/量力 4 次异常停止，识别到 exit 自动停止 | 16 |
 
 **辅助模块**（非预设，由主流程自动调用）
@@ -151,7 +152,7 @@ YYS-AUTO 是一个用 Python 编写的阴阳师手游自动化工具。它通过
 yys-auto/
 ├── main.py                  # 启动入口：sys.path、进程标识、图标、主窗口
 ├── paths.py                 # 路径常量（全部由 ROOT_DIR 推导）
-├── presets.py               # 14 个场景预设表
+├── presets.py               # 15 个场景预设表
 ├── image_recognizer.py      # OpenCV 模板匹配识别引擎
 ├── image_accelerator.py     # Numba JIT / PyTurboJPEG 加速模块（可选）
 ├── adb.py                   # ADB 设备管理 + 日志基础设施
@@ -179,7 +180,7 @@ yys-auto/
 │   ├── registry.py          # 预设名 → 场景模块映射
 │   ├── yyh.py / htdr.py / sj.py / dy.py / dj.py / dg.py
 │   ├── k28.py / k281.py / k280.py / yjsl.py / jjtp.py
-│   ├── yl.py / ql.py / hdpt.py
+│   ├── yl.py / ql.py / qltf.py / hdpt.py
 │   └── guanbijiacheng.py / dinghao.py / zoushen.py
 │
 ├── tools/                   # 开发辅助脚本（不参与运行）
@@ -189,7 +190,7 @@ yys-auto/
 │   ├── find_dead_code.py    # return 之后的死代码检查
 │   └── comment_ratio.py     # 注释密度统计
 │
-├── png/                     # 模板图片（151 张，按场景分目录）
+├── png/                     # 模板图片（158 张，按场景分目录）
 │   ├── cgw.png              # 通用：超鬼王门票掉落确认
 │   ├── jujue.png            # 通用：拒绝
 │   └── dinghao.png          # 通用：被顶号
@@ -405,22 +406,15 @@ bat\install.bat
 
 ## 更新日志
 
-当前版本 **V3.1.1**（2026-12-10）：
+当前版本 **V3.1.2**（2026-12-16）：
+
+- 添加契灵讨伐场景
+
+上一版本 **V3.1.1**（2026-12-10）：
 
 - 添加活动爬塔识别模板对罪域试炼进行适配
 - 优化活动爬塔识别逻辑
 
-上一版本 **V3.1**（2026-12-09）：
-
-- 微调设备控制页布局
-- 修复结界突破达成目标或异常不能重置未运行状态的 bug
-- 增加活动爬塔场景
-- 魂土单人改成觉醒魂土单人
-
-上一版本 **V3.0**（2026-11-27）：
-
-- 删除活动通用（磐长故地）和超鬼王场景
-- 设备控制页全新布局，设置页重新整理
 
 完整版本历史见 [`使用文档第一次使用必看/更新日志.txt`](使用文档第一次使用必看/更新日志.txt)。
 
