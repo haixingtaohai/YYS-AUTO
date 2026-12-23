@@ -9,13 +9,13 @@
 - xyc：点击固定坐标 (746, 438)
 - syc：点击固定坐标 (521, 480)
 
-分支优先级：jujue > cgw > suoding > rukou/pzhj/pzhj2/bx/dy > tiaozhan >
+分支优先级：jujue > liandong > suoding > rukou/pzhj/pzhj2/bx/dy > tiaozhan >
 jixu/liangli > jiangli/jiangli2 > buji > xyc > syc。
 suoding 与 tiaozhan 同时出现时只点 suoding。
 
 挑战计数复用通用的 :func:`count_challenge`：连续点击 tiaozhan 4 次未识别到其它
 画面视为异常并停止运行。连续点击 jixu / liangli 4 次未识别到其它画面同样视为
-异常并停止运行。jujue / cgw 为通用模板，保持识别处理。
+异常并停止运行。jujue / liandong 为通用模板，保持识别处理。
 识别到 exit / exit2 视为任务完成，直接停止运行；tiaozhan2 / exit2 为罪域试炼
 适配模板。
 """
@@ -70,9 +70,9 @@ def handle_scene(ctx):
             state.last_clicked_tiaozhan = False
             continue
 
-        # 超鬼王门票掉落确认，通用模板
-        if 'cgw' in name_lower:
-            click_center(recognizer, r)
+        # 联动确认，通用模板
+        if 'liandong' in name_lower:
+            click_xy(recognizer)
             state.consecutive_challenge = 0
             state.consecutive_continue = 0
             continue

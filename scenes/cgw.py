@@ -31,8 +31,8 @@ def handle_scene(ctx):
             state.last_clicked_tiaozhan = False
             continue
 
-        if 'cgw' in name_lower:
-            click_center(recognizer, r)
+        if 'liandong' in name_lower:
+            click_xy(recognizer)
             state.consecutive_challenge = 0
             continue
 

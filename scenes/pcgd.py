@@ -55,9 +55,9 @@ def handle_scene(ctx):
             state.last_clicked_tiaozhan = False
             continue
 
-        # 超鬼王门票掉落确认，通用模板
-        if 'cgw' in name_lower:
-            click_center(recognizer, r)
+        # 联动确认，通用模板
+        if 'liandong' in name_lower:
+            click_xy(recognizer)
             state.consecutive_challenge = 0
             continue
 

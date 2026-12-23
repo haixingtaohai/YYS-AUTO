@@ -5,7 +5,7 @@
 **阴阳师自动化工具 · 基于 OpenCV 模板匹配 + ADB 控制的 Windows 桌面脚本**
 
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue.svg)](https://polyformproject.org/licenses/noncommercial/1.0.0/)
-[![Version](https://img.shields.io/badge/Version-V3.1.2-blue.svg)](使用文档第一次使用必看/更新日志.txt)
+[![Version](https://img.shields.io/badge/Version-V3.1.3-blue.svg)](使用文档第一次使用必看/更新日志.txt)
 [![Python](https://img.shields.io/badge/Python-3.8%2B-3776AB.svg)](https://www.python.org/)
 [![Platform](https://img.shields.io/badge/Platform-Windows-0078D6.svg)](#环境要求)
 [![GUI](https://img.shields.io/badge/GUI-Tkinter-orange.svg)](#技术栈)
@@ -43,11 +43,11 @@
 
 YYS-AUTO 是一个用 Python 编写的阴阳师手游自动化工具。它通过 **ADB** 与安卓模拟器通信，用 **OpenCV 模板匹配**识别游戏画面，再以模拟点击 / 滑动的方式完成刷图、组队、爬塔等重复性日常操作。
 
-整套程序为零外部 GUI 依赖的桌面应用：界面用 Python 内置的 Tkinter，识别与通信全部通过 `subprocess` 调用自带 ADB 完成，开箱即用。多标签运行时，困28 队长完成任务或异常中止会自动带停唯一的困28 队员标签，减少看守。识别引擎支持通用模板：jujue（拒绝）、cgw（超鬼王门票掉落确认）、dinghao（顶号）在全部场景生效。
+整套程序为零外部 GUI 依赖的桌面应用：界面用 Python 内置的 Tkinter，识别与通信全部通过 `subprocess` 调用自带 ADB 完成，开箱即用。多标签运行时，困28 队长完成任务或异常中止会自动带停唯一的困28 队员标签，减少看守。识别引擎支持通用模板：jujue（拒绝）、liandong（联动确认）、dinghao（顶号）在全部场景生效。
 
 | 指标 | 数值 |
 | :--- | :--- |
-| 当前版本 | **V3.1.2**（2026-12-16） |
+| 当前版本 | **V3.1.3**（2026-12-23） |
 | 场景预设 | **15** 个 |
 | 模板图片 | **158** 张 |
 | 代码行数 | 约 7000 行 |
@@ -191,7 +191,7 @@ yys-auto/
 │   └── comment_ratio.py     # 注释密度统计
 │
 ├── png/                     # 模板图片（158 张，按场景分目录）
-│   ├── cgw.png              # 通用：超鬼王门票掉落确认
+│   ├── liandong.png         # 通用：联动确认
 │   ├── jujue.png            # 通用：拒绝
 │   └── dinghao.png          # 通用：被顶号
 ├── wav/                     # 提示音音效（6 个）
@@ -406,14 +406,13 @@ bat\install.bat
 
 ## 更新日志
 
-当前版本 **V3.1.2**（2026-12-16）：
+当前版本 **V3.1.3**（2026-12-23）：
+
+- 添加专属素材碎片掉落确认模板
+
+上一版本 **V3.1.2**（2026-12-16）：
 
 - 添加契灵讨伐场景
-
-上一版本 **V3.1.1**（2026-12-10）：
-
-- 添加活动爬塔识别模板对罪域试炼进行适配
-- 优化活动爬塔识别逻辑
 
 
 完整版本历史见 [`使用文档第一次使用必看/更新日志.txt`](使用文档第一次使用必看/更新日志.txt)。

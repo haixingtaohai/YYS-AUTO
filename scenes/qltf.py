@@ -4,10 +4,10 @@
 
 - jiangli / shengli：点击通用坐标
 - qltf / rukou / suoding / tiaozhan / jixu：点击图片坐标
-- jujue / cgw 为通用模板，沿用其它场景的处理：jujue 点固定坐标 (870, 583)，
-  cgw 点图片坐标
+- jujue / liandong 为通用模板，沿用其它场景的处理：jujue 点固定坐标 (870, 583)，
+  liandong 点通用坐标
 
-分支优先级：jujue > cgw > suoding > rukou/qltf/jixu > tiaozhan > jiangli/shengli。
+分支优先级：jujue > liandong > suoding > rukou/qltf/jixu > tiaozhan > jiangli/shengli。
 suoding 与 tiaozhan 同时出现时只点 suoding。
 
 挑战计数复用通用的 :func:`count_challenge`：连续点击 tiaozhan 4 次未识别到其它
@@ -45,9 +45,9 @@ def handle_scene(ctx):
             state.last_clicked_tiaozhan = False
             continue
 
-        # 通用「点击屏幕继续」模板
-        if 'cgw' in name_lower:
-            click_center(recognizer, r)
+        # 联动确认，通用模板
+        if 'liandong' in name_lower:
+            click_xy(recognizer)
             state.consecutive_challenge = 0
             continue
 

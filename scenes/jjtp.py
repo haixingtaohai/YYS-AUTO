@@ -204,8 +204,9 @@ def _handle_normal_mode(ctx, results, flags):
         click_xy(recognizer, 870, 583)
         return 0, False, False
 
-    # cgw：超鬼王门票掉落确认，点击图片中心
-    if click_center_in_results(recognizer, results, 'cgw'):
+    # liandong：联动确认，点击通用坐标
+    if any('liandong' in r['name'].lower() for r in results):
+        click_xy(recognizer)
         return 0, False, True
 
     for name in TANSUO_NAMES:

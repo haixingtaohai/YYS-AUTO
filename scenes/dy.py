@@ -25,8 +25,8 @@ def handle_scene(ctx):
         if 'jujue' in name_lower:
             click_xy(recognizer, 870, 583)
             state.consecutive_challenge = 0
-        elif 'cgw' in name_lower:
-            click_center(recognizer, r)
+        elif 'liandong' in name_lower:
+            click_xy(recognizer)
             state.consecutive_challenge = 0
         elif 'duiwu' in name_lower:
             # 识别到 duiwu 视为队员已准备
