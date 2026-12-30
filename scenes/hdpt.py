@@ -2,144 +2,170 @@
 
 点击方式见 ``png/hdpt``：
 
-- suoding / tiaozhan / tiaozhan2 / jixu / liangli：点击图片坐标
-- rukou / pzhj / pzhj2 / bx / dy：点击图片坐标
-- jiangli / jiangli2：点击通用坐标
-- buji：点击固定坐标 (1095, 138)
-- xyc：点击固定坐标 (746, 438)
-- syc：点击固定坐标 (521, 480)
+- suoding / tiaozhan / jixu：点击图片坐标
+- suoding 在图片坐标基础上再向左偏移 10 像素
+- dati（答题）：点击图片坐标 → 点击两个选项坐标之一 → 点击收尾坐标，
+  每次点击间隔 0.8s
+- huizhi：点击图片坐标 → 点击 (1088, 620) → 点击 (1188, 54)，
+  每次点击间隔 0.8s
+- jiangli：点击通用坐标
+- likai：点击固定坐标 (750, 438)
+- exit：视为任务完成，直接停止运行
 
-分支优先级：jujue > liandong > suoding > rukou/pzhj/pzhj2/bx/dy > tiaozhan >
-jixu/liangli > jiangli/jiangli2 > buji > xyc > syc。
+分支优先级：exit > likai > jixu4 > dati > huizhi > suoding > tiaozhan > jixu > jiangli。
+likai 与 jixu4 同时出现时只点 likai；jixu4 优先于其它 jixu 变体。
 suoding 与 tiaozhan 同时出现时只点 suoding。
 
-挑战计数复用通用的 :func:`count_challenge`：连续点击 tiaozhan 4 次未识别到其它
-画面视为异常并停止运行。连续点击 jixu / liangli 4 次未识别到其它画面同样视为
-异常并停止运行。jujue / liandong 为通用模板，保持识别处理。
-识别到 exit / exit2 视为任务完成，直接停止运行；tiaozhan2 / exit2 为罪域试炼
-适配模板。
+tiaozhan / huizhi / dati 计入运行次数；连续点击不记录次数，连续 4 次未识别到
+其它画面视为异常并结束运行。连续点击 jixu 4 次未识别到其它画面同样视为异常并
+结束运行。
 """
 
 from __future__ import annotations
 
+import random
+import time
+
 from scenes.scene_api import SceneResult
 from scenes.scene_common import COUNT_OK, click_center, click_xy, count_challenge, log_results
 
-# buji / xyc / syc 固定点击坐标
-BUJI_CLICK_X = 1095
-BUJI_CLICK_Y = 138
-XYC_CLICK_X = 746
-XYC_CLICK_Y = 438
-SYC_CLICK_X = 521
-SYC_CLICK_Y = 480
-
-# 点击图片中心的图片（pzhj 同时匹配 pzhj2）
-IMAGE_NAMES = ('rukou', 'pzhj', 'bx', 'dy')
-
-# 连续点击继续/量力多少次视为异常
+# 连续点击继续多少次视为异常
 CONTINUE_ANOMALY_LIMIT = 4
+# suoding 点击相对图片中心的横向偏移（负值向左）
+SUODING_OFFSET_X = -10
+# 答题：两个候选选项坐标与收尾坐标
+DATI_OPTIONS = ((528, 326), (528, 448))
+DATI_FINAL = (543, 564)
+# huizhi：点击图片坐标后的两个固定坐标
+HUIZHI_CLICKS = ((1088, 620), (1188, 54))
+# likai 固定点击坐标
+LIKAI_CLICK = (750, 438)
+# 多步点击之间的间隔（秒）
+CLICK_INTERVAL = 0.8
+
+
+def _find_first(results, keyword):
+    """返回第一个名字含 ``keyword`` 的识别结果。"""
+    for r in results:
+        if keyword in r['name'].lower():
+            return r
+    return None
+
+
+def _handle_dati(ctx, result):
+    """答题：题目图片坐标 → 两个选项坐标之一 → 收尾坐标，每次间隔 0.8s。"""
+    recognizer = ctx.recognizer
+    click_center(recognizer, result)
+    time.sleep(CLICK_INTERVAL)
+    option_x, option_y = random.choice(DATI_OPTIONS)
+    ctx.log(f"  答题选项: ({option_x}, {option_y})")
+    click_xy(recognizer, option_x, option_y)
+    time.sleep(CLICK_INTERVAL)
+    click_xy(recognizer, *DATI_FINAL)
+
+
+def _handle_huizhi(ctx, result):
+    """huizhi：图片坐标 → (1088, 620) → (1188, 54)，每次间隔 0.8s。"""
+    recognizer = ctx.recognizer
+    click_center(recognizer, result)
+    time.sleep(CLICK_INTERVAL)
+    click_xy(recognizer, *HUIZHI_CLICKS[0])
+    time.sleep(CLICK_INTERVAL)
+    click_xy(recognizer, *HUIZHI_CLICKS[1])
 
 
 def handle_scene(ctx):
-    """处理一轮识别结果：suoding 优先，挑战则计入次数。"""
+    """处理一轮识别结果：suoding 优先，tiaozhan 计入运行次数。"""
     state = ctx.state
     recognizer = ctx.recognizer
     results = ctx.results
-    stop = False
 
     log_results(results, ctx.log)
 
     # 识别到 exit 视为任务完成，直接停止运行
-    if any('exit' in r['name'].lower() for r in results):
+    if _find_first(results, 'exit') is not None:
         ctx.log("识别到exit，任务完成，停止运行")
         recognizer.stop_reason = "image"
         recognizer.stop()
         return SceneResult(stop=True)
 
-    # 预检测：suoding 与 tiaozhan 同时出现时，只点 suoding
-    has_suoding = any('suoding' in r['name'].lower() for r in results)
+    # likai 优先级最高（仅低于 exit）：与 jixu4 同时出现时只点 likai
+    likai = _find_first(results, 'likai')
+    if likai is not None:
+        click_xy(recognizer, *LIKAI_CLICK)
+        state.consecutive_challenge = 0
+        state.consecutive_continue = 0
+        state.last_clicked_tiaozhan = False
+        return SceneResult(stop=False)
 
-    for r in results:
-        name_lower = r['name'].lower()
+    # jixu4 优先于其它 jixu 变体
+    jixu4 = _find_first(results, 'jixu4')
+    if jixu4 is not None:
+        click_center(recognizer, jixu4)
+        state.consecutive_challenge = 0
+        state.last_clicked_tiaozhan = False
+        state.consecutive_continue += 1
+        if state.consecutive_continue >= CONTINUE_ANOMALY_LIMIT:
+            ctx.log(f"连续点击继续{CONTINUE_ANOMALY_LIMIT}次未识别到其它画面，视为异常，停止运行")
+            recognizer.stop_reason = "anomaly"
+            return SceneResult(stop=True)
+        return SceneResult(stop=False)
 
-        # 通用拒绝模板，优先级最高
-        if 'jujue' in name_lower:
-            click_xy(recognizer, 870, 583)
-            state.consecutive_challenge = 0
-            state.consecutive_continue = 0
-            state.last_clicked_tiaozhan = False
-            continue
+    # 答题弹窗优先处理，计入运行次数
+    dati = _find_first(results, 'dati')
+    if dati is not None:
+        _handle_dati(ctx, dati)
+        state.consecutive_continue = 0
+        if count_challenge(ctx, label="运行次数", action="运行") != COUNT_OK:
+            return SceneResult(stop=True)
+        return SceneResult(stop=False)
 
-        # 联动确认，通用模板
-        if 'liandong' in name_lower:
-            click_xy(recognizer)
-            state.consecutive_challenge = 0
-            state.consecutive_continue = 0
-            continue
+    # huizhi 处理，计入运行次数
+    huizhi = _find_first(results, 'huizhi')
+    if huizhi is not None:
+        _handle_huizhi(ctx, huizhi)
+        state.consecutive_continue = 0
+        if count_challenge(ctx, label="运行次数", action="运行") != COUNT_OK:
+            return SceneResult(stop=True)
+        return SceneResult(stop=False)
 
-        # suoding 优先级第一
-        if 'suoding' in name_lower:
-            click_center(recognizer, r)
-            state.consecutive_challenge = 0
-            state.consecutive_continue = 0
-            state.last_clicked_tiaozhan = False
-            continue
+    # 优先点击 suoding；与 tiaozhan 同时出现时只点 suoding
+    suoding = _find_first(results, 'suoding')
+    if suoding is not None:
+        cx, cy = suoding['center']
+        click_xy(recognizer, cx + SUODING_OFFSET_X, cy)
+        state.consecutive_challenge = 0
+        state.consecutive_continue = 0
+        state.last_clicked_tiaozhan = False
+        return SceneResult(stop=False)
 
-        if any(x in name_lower for x in IMAGE_NAMES):
-            click_center(recognizer, r)
-            state.consecutive_challenge = 0
-            state.consecutive_continue = 0
-            state.last_clicked_tiaozhan = False
-            continue
+    tiaozhan = _find_first(results, 'tiaozhan')
+    if tiaozhan is not None:
+        click_center(recognizer, tiaozhan)
+        state.consecutive_continue = 0
+        if count_challenge(ctx, label="运行次数", action="运行") != COUNT_OK:
+            return SceneResult(stop=True)
+        return SceneResult(stop=False)
 
-        if 'buji' in name_lower:
-            click_xy(recognizer, BUJI_CLICK_X, BUJI_CLICK_Y)
-            state.consecutive_challenge = 0
-            state.consecutive_continue = 0
-            state.last_clicked_tiaozhan = False
-            continue
+    jixu = _find_first(results, 'jixu')
+    if jixu is not None:
+        click_center(recognizer, jixu)
+        state.consecutive_challenge = 0
+        state.last_clicked_tiaozhan = False
+        state.consecutive_continue += 1
+        if state.consecutive_continue >= CONTINUE_ANOMALY_LIMIT:
+            ctx.log(f"连续点击继续{CONTINUE_ANOMALY_LIMIT}次未识别到其它画面，视为异常，停止运行")
+            recognizer.stop_reason = "anomaly"
+            return SceneResult(stop=True)
+        return SceneResult(stop=False)
 
-        if 'xyc' in name_lower:
-            click_xy(recognizer, XYC_CLICK_X, XYC_CLICK_Y)
-            state.consecutive_challenge = 0
-            state.consecutive_continue = 0
-            state.last_clicked_tiaozhan = False
-            continue
+    # jiangli 点击通用坐标
+    jiangli = _find_first(results, 'jiangli')
+    if jiangli is not None:
+        click_xy(recognizer)
+        state.consecutive_challenge = 0
+        state.consecutive_continue = 0
+        state.last_clicked_tiaozhan = False
+        return SceneResult(stop=False)
 
-        if 'syc' in name_lower:
-            click_xy(recognizer, SYC_CLICK_X, SYC_CLICK_Y)
-            state.consecutive_challenge = 0
-            state.consecutive_continue = 0
-            state.last_clicked_tiaozhan = False
-            continue
-
-        if ('tiaozhan' in name_lower or 'tiaoszhan' in name_lower) and not has_suoding:
-            click_center(recognizer, r)
-            state.consecutive_continue = 0
-            if count_challenge(ctx) != COUNT_OK:
-                stop = True
-                break
-            continue
-
-        if 'jixu' in name_lower or 'liangli' in name_lower:
-            click_center(recognizer, r)
-            state.consecutive_challenge = 0
-            state.last_clicked_tiaozhan = False
-            state.consecutive_continue += 1
-            if state.consecutive_continue >= CONTINUE_ANOMALY_LIMIT:
-                ctx.log(f"连续点击继续/量力{CONTINUE_ANOMALY_LIMIT}次未识别到其它画面，视为异常，停止运行")
-                recognizer.stop_reason = "anomaly"
-                recognizer.stop()
-                stop = True
-                break
-            continue
-
-        # jiangli / jiangli2 都点通用坐标
-        if 'jiangli' in name_lower:
-            click_xy(recognizer)
-            state.consecutive_challenge = 0
-            state.consecutive_continue = 0
-            state.last_clicked_tiaozhan = False
-            continue
-
-    return SceneResult(stop=stop)
+    return SceneResult(stop=False)
